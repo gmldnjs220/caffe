@@ -1,6 +1,7 @@
 // 관리자 화면: 관리자 계정으로 로그인하면 지금 화면 그대로, 고칠 수 있는 곳마다 ✏️ 버튼이 생김
 //
 // - 관리자: Supabase users.role = 'admin' 인 회원 (만드는 법은 db/admin-edit.sql 맨 위)
+// - 메뉴에 "관리자" 링크(admin.html, 관리자 전용 대시보드)가 생김
 // - 오른쪽 아래 "관리자 편집" 스위치로 ✏️ 버튼을 켜고 끔 (끄면 손님이 보는 화면과 같음)
 // - 고칠 수 있는 것
 //   · 화면 문구 (HTML의 data-text-key)  → site_texts 테이블
@@ -12,6 +13,9 @@
 import { getSupabaseOrNull } from './supabase-auth.js';
 
 const SWITCH_KEY = 'onebottle-admin-edit';
+// 화면에서 바로 고치기(✏️ 버튼, 오른쪽 아래 편집 스위치) 켜고 끄기
+// false: 관리자 메뉴 링크만 보이고, 화면은 손님이 보는 것과 똑같음 (수정은 관리자 페이지/대시보드에서)
+const INLINE_EDIT = false;
 const isEmbed = window.self !== window.top;
 const root = document.documentElement;
 
@@ -464,12 +468,25 @@ function decorateMenu() {
 /* ---------- 시작 ---------- */
 
 function decorateAll() {
-  if (!active) return;
+  if (!active || !INLINE_EDIT) return;
   if (window.siteContent) {
     decorateTexts();
     decorateNotices();
   }
   decorateMenu();
+}
+
+// 관리자 메뉴: 홈 사이드바와 위쪽 메뉴에 "ADMIN / 관리자" 링크 추가 (로그아웃하면 deactivate가 지움)
+function addAdminLinks() {
+  const add = (list, className, label, before) => {
+    if (!list || list.querySelector('a[href="admin.html"]')) return;
+    const li = el('li', { class: className, 'data-admin-ui': true }, [el('a', { href: 'admin.html', text: label })]);
+    const ref = before ? list.querySelector(before)?.closest('li') : null;
+    if (ref) list.insertBefore(li, ref);
+    else list.append(li);
+  };
+  add(document.querySelector('.sidebar__nav ul'), 'sidebar__admin', 'ADMIN');
+  add(document.querySelector('.gnb ul'), 'gnb__admin', '관리자', '[data-auth-link]');
 }
 
 function injectCss() {
@@ -496,6 +513,8 @@ async function activate(session) {
   active = true;
   injectCss();
   root.classList.add('is-admin');
+  addAdminLinks();
+  if (!INLINE_EDIT) return;
   renderBar();
   applySwitch();
   decorateAll();

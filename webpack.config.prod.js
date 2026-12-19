@@ -16,7 +16,7 @@ module.exports = merge(common, {
       template: './index.html',
       inject: false,
     }),
-    ...['menu', 'order', 'about', 'notice', 'location'].map((page) => new HtmlWebpackPlugin({
+    ...['menu', 'order', 'about', 'notice', 'location', 'admin'].map((page) => new HtmlWebpackPlugin({
       template: `./${page}.html`,
       filename: `${page}.html`,
       inject: false,
@@ -54,6 +54,7 @@ module.exports = merge(common, {
         { from: 'js/account-view.js', to: 'js/account-view.js' },
         { from: 'js/site-content.js', to: 'js/site-content.js' },
         { from: 'js/admin-edit.js', to: 'js/admin-edit.js' },
+        { from: 'js/admin-page.js', to: 'js/admin-page.js' },
       ],
     }),
   ],
