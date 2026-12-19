@@ -8,14 +8,17 @@
 import { getSupabaseOrNull } from './supabase-auth.js';
 import { el } from './admin/ui.js';
 import * as menuScreen from './admin/menu.js';
+import * as hoursScreen from './admin/hours.js';
+import * as noticesScreen from './admin/notices.js';
+import * as textsScreen from './admin/texts.js';
 
 const SCREENS = {
   dashboard: { title: '대시보드' },
   menu: { title: '메뉴 관리', screen: menuScreen },
   photos: { title: '홈 사진 관리' },
-  notices: { title: '공지 관리' },
-  hours: { title: '영업시간' },
-  texts: { title: '문구 관리' },
+  notices: { title: '공지 관리', screen: noticesScreen },
+  hours: { title: '영업시간', screen: hoursScreen },
+  texts: { title: '문구 관리', screen: textsScreen },
 };
 
 const $ = (sel) => document.querySelector(sel);

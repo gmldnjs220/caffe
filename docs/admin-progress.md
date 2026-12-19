@@ -21,9 +21,9 @@ Supabase SQL Editor에서 `db/home-photos.sql`, `db/business-hours.sql`, `db/men
 | 메뉴 관리 + 품절 목록 | `#menu` | ✅ 완료 | menus, menu_variants, categories, rpc save_menu_order |
 | 대시보드 | `#dashboard` | ⏳ 안 함 | 품절 수, 이번 주 영업시간, 최근 공지 2개, 방문자 차트(방문자 표 아직 없음) |
 | 홈 사진 관리 | `#photos` | ⏳ 안 함 | home_photos, Storage 버킷 home-photos, rpc save_home_photo_order |
-| 공지 관리 | `#notices` | ⏳ 안 함 | notices |
-| 영업시간 | `#hours` | ⏳ 안 함 | business_hours(UPDATE만), special_days. 저장 뒤 손님 화면은 js/hours.js가 읽음 |
-| 문구 관리 | `#texts` | ⏳ 안 함 | site_texts (키는 HTML의 data-text-key) |
+| 공지 관리 | `#notices` | ✅ 완료 | notices |
+| 영업시간 | `#hours` | ✅ 완료 | business_hours(UPDATE만), special_days. 저장 뒤 손님 화면은 js/hours.js가 읽음 |
+| 문구 관리 | `#texts` | ✅ 완료 | site_texts. 키·이름·원래 문구는 손님 HTML(data-text-key, data-text-label)을 직접 읽어서 만듦 |
 
 지금은 기본 화면이 `#menu`. 대시보드를 만들면 `js/admin-page.js`의 기본값(`|| 'menu'`)을 `dashboard`로 바꾸기.
 
@@ -36,7 +36,7 @@ Supabase SQL Editor에서 `db/home-photos.sql`, `db/business-hours.sql`, `db/men
 - 품절 목록 버튼은 빨간색, 열면 "품절된 메뉴"가 먼저
 
 ## 시험
-DB 응답을 가짜로 넣은 페이지로 Playwright 확인: 목록, 수정(종류 이동, 사이즈 가격), 순서 바꾸기(키보드·마우스), 품절 스위치. 실제 Supabase로는 아직 안 해 봄.
+DB 응답을 가짜로 넣은 페이지로 Playwright 확인: 메뉴(목록, 수정·종류 이동·사이즈 가격, 순서 바꾸기 키보드·마우스, 품절 스위치), 영업시간(저장 7줄), 공지, 문구 화면 그리기. 실제 Supabase로는 아직 안 해 봄.
 
 ## 남은 백엔드
 - 방문자 수 기록 (Supabase 표 + 기록 함수 + 일/월/년 합계 함수) — 아직 없음
