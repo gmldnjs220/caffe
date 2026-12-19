@@ -13,6 +13,9 @@
 import { getSupabaseOrNull } from './supabase-auth.js';
 
 const SWITCH_KEY = 'onebottle-admin-edit';
+// 화면에서 바로 고치기(✏️ 버튼, 오른쪽 아래 편집 스위치) 켜고 끄기
+// false: 관리자 메뉴 링크만 보이고, 화면은 손님이 보는 것과 똑같음 (수정은 관리자 페이지/대시보드에서)
+const INLINE_EDIT = false;
 const isEmbed = window.self !== window.top;
 const root = document.documentElement;
 
@@ -465,7 +468,7 @@ function decorateMenu() {
 /* ---------- 시작 ---------- */
 
 function decorateAll() {
-  if (!active) return;
+  if (!active || !INLINE_EDIT) return;
   if (window.siteContent) {
     decorateTexts();
     decorateNotices();
@@ -510,8 +513,9 @@ async function activate(session) {
   active = true;
   injectCss();
   root.classList.add('is-admin');
-  renderBar();
   addAdminLinks();
+  if (!INLINE_EDIT) return;
+  renderBar();
   applySwitch();
   decorateAll();
   // 관리자는 숨긴 공지도 보이게 다시 읽음
