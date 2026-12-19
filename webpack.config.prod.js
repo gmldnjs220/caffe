@@ -55,6 +55,7 @@ module.exports = merge(common, {
         { from: 'js/site-content.js', to: 'js/site-content.js' },
         { from: 'js/admin-edit.js', to: 'js/admin-edit.js' },
         { from: 'js/admin-page.js', to: 'js/admin-page.js' },
+        { from: 'js/admin', to: 'js/admin' },
       ],
     }),
   ],
