@@ -92,14 +92,34 @@ GRANT USAGE ON SEQUENCE public.home_photos_id_seq TO authenticated;
 -- =========================================================
 CREATE OR REPLACE FUNCTION public.save_home_photo_order(p_ids INT[])
 RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+DECLARE
+  v_photo_count BIGINT;
+  v_updated BIGINT;
 BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION '관리자만 순서를 바꿀 수 있어요' USING ERRCODE = '42501';
   END IF;
+  IF p_ids IS NULL OR cardinality(p_ids) <> (
+    SELECT count(DISTINCT ids.id) FROM unnest(p_ids) AS ids(id)
+  ) THEN
+    RAISE EXCEPTION '사진 목록에 중복되거나 비어 있는 번호가 있어요' USING ERRCODE = '22023';
+  END IF;
+
+  -- 목록을 검증하는 동안 다른 사진 추가·삭제·순서 변경을 기다리게 함.
+  LOCK TABLE public.home_photos IN SHARE ROW EXCLUSIVE MODE;
+  SELECT count(*) INTO v_photo_count FROM public.home_photos;
+  IF cardinality(p_ids) <> v_photo_count THEN
+    RAISE EXCEPTION '사진 목록이 바뀌었어요. 새로고침 후 다시 해 주세요' USING ERRCODE = '22023';
+  END IF;
+
   UPDATE public.home_photos AS p
      SET sort_order = o.pos
     FROM unnest(p_ids) WITH ORDINALITY AS o(id, pos)
    WHERE p.id = o.id;
+  GET DIAGNOSTICS v_updated = ROW_COUNT;
+  IF v_updated <> v_photo_count THEN
+    RAISE EXCEPTION '없는 사진이 들어 있어요. 새로고침 후 다시 해 주세요' USING ERRCODE = '22023';
+  END IF;
 END;
 $$;
 REVOKE ALL ON FUNCTION public.save_home_photo_order(INT[]) FROM PUBLIC;
