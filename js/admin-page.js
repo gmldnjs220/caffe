@@ -11,11 +11,13 @@ import * as menuScreen from './admin/menu.js';
 import * as hoursScreen from './admin/hours.js';
 import * as noticesScreen from './admin/notices.js';
 import * as textsScreen from './admin/texts.js';
+import * as photosScreen from './admin/photos.js';
+import * as dashboardScreen from './admin/dashboard.js';
 
 const SCREENS = {
-  dashboard: { title: '대시보드' },
+  dashboard: { title: '대시보드', screen: dashboardScreen },
   menu: { title: '메뉴 관리', screen: menuScreen },
-  photos: { title: '홈 사진 관리' },
+  photos: { title: '홈 사진 관리', screen: photosScreen },
   notices: { title: '공지 관리', screen: noticesScreen },
   hours: { title: '영업시간', screen: hoursScreen },
   texts: { title: '문구 관리', screen: textsScreen },
@@ -49,8 +51,8 @@ async function isAdmin(sb, session) {
 let renderRevision = 0;
 async function route() {
   if (dash.hidden || !sbClient) return;
-  let key = location.hash.slice(1) || 'menu';
-  if (!SCREENS[key]) key = 'menu';
+  let key = location.hash.slice(1) || 'dashboard';
+  if (!SCREENS[key]) key = 'dashboard';
   const { title, screen } = SCREENS[key];
   document.querySelectorAll('.adm-nav__list a').forEach((a) => {
     if (a.dataset.route === key) a.setAttribute('aria-current', 'page');
