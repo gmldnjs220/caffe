@@ -31,17 +31,23 @@ async function isAdmin(sb, session) {
 // 대시보드: 여기에 관리자 전용 내용을 만들어 가면 돼요
 function renderDashboard(/* sb, session */) {}
 
-async function check(sb, session) {
+let authRevision = 0;
+
+async function check(sb, session, revision) {
+  if (revision !== authRevision) return;
   if (!session) {
     showGate('관리자 계정으로 로그인해 주세요.', { login: true });
     return;
   }
   try {
-    if (!(await isAdmin(sb, session))) {
+    const allowed = await isAdmin(sb, session);
+    if (revision !== authRevision) return;
+    if (!allowed) {
       showGate('관리자만 볼 수 있는 페이지예요.');
       return;
     }
   } catch (err) {
+    if (revision !== authRevision) return;
     console.error('[admin-page]', err);
     showGate('권한을 확인하지 못했어요. 잠시 뒤에 다시 열어 주세요.');
     return;
@@ -64,8 +70,10 @@ async function check(sb, session) {
       const id = session?.user?.id || null;
       if (id === last) return;
       last = id;
+      const revision = ++authRevision;
+      dash.hidden = true;
       // onAuthStateChange 안에서 바로 Supabase를 부르면 멈출 수 있어서 한 박자 뒤에
-      setTimeout(() => check(sb, session), 0);
+      setTimeout(() => check(sb, session, revision), 0);
     });
   } catch (err) {
     console.error('[admin-page]', err);
