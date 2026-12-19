@@ -328,7 +328,7 @@ function decorateNotices() {
   const hours = box.querySelector('#hours summary');
   if (hours && !hours.querySelector('.admin-tag')) {
     hours.querySelector('strong').after(el('span', {
-      class: 'admin-tag', 'data-admin-ui': true, text: 'js/hours.js', title: '영업시간은 아직 js/hours.js 파일에서 고쳐요',
+      class: 'admin-tag', 'data-admin-ui': true, text: '관리자 화면', title: '영업시간은 관리자 화면에서 고쳐요 (DB: business_hours, special_days)',
     }));
   }
   if (!box.nextElementSibling || !box.nextElementSibling.classList.contains('admin-add')) {
