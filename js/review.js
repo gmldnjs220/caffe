@@ -90,7 +90,11 @@ function render(page = 1) {
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   currentPage = Math.min(Math.max(1, page), pages);
   const start = (currentPage - 1) * PAGE_SIZE;
-  listEl.replaceChildren(...items.slice(start, start + PAGE_SIZE).map(card));
+  if (items.length === 0) {
+    listEl.replaceChildren(el('li', { class: 'review-empty', text: '아직 등록된 리뷰가 없어요.' }));
+  } else {
+    listEl.replaceChildren(...items.slice(start, start + PAGE_SIZE).map(card));
+  }
   renderPager(items.length);
   updateMoreButtons();
 }
